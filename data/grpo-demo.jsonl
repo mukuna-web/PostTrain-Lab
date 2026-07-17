@@ -1,0 +1,13 @@
+{"prompt":"What is 17 + 25? Return only the number.","answer":"42"}
+{"prompt":"What is 9 multiplied by 8? Return only the number.","answer":"72"}
+{"prompt":"What is 144 divided by 12? Return only the number.","answer":"12"}
+{"prompt":"What is 15 percent of 200? Return only the number.","answer":"30"}
+{"prompt":"A rectangle is 7 units long and 4 units wide. What is its area? Return only the number.","answer":"28"}
+{"prompt":"What is the next prime number after 11? Return only the number.","answer":"13"}
+{"prompt":"What is 3 to the fourth power? Return only the number.","answer":"81"}
+{"prompt":"A dozen items are split evenly among 3 people. How many items per person? Return only the number.","answer":"4"}
+{"prompt":"What is 100 minus 37? Return only the number.","answer":"63"}
+{"prompt":"What is the square root of 169? Return only the number.","answer":"13"}
+{"prompt":"A train travels 60 miles per hour for 2 hours. How many miles? Return only the number.","answer":"120"}
+{"prompt":"What is the median of 2, 5, and 9? Return only the number.","answer":"5"}
+

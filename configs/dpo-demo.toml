@@ -1,0 +1,22 @@
+[experiment]
+name = "support-dpo-demo"
+algorithm = "dpo"
+seed = 42
+
+[model]
+name = "Qwen/Qwen2.5-0.5B-Instruct"
+
+[dataset]
+path = "../data/dpo-demo.jsonl"
+train_ratio = 0.75
+
+[training]
+epochs = 2
+learning_rate = 0.000005
+batch_size = 1
+gradient_accumulation_steps = 8
+output_dir = "../artifacts/support-dpo"
+
+[backend]
+name = "mock"
+

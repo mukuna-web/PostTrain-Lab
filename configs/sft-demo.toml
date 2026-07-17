@@ -1,0 +1,22 @@
+[experiment]
+name = "support-sft-demo"
+algorithm = "sft"
+seed = 42
+
+[model]
+name = "Qwen/Qwen2.5-0.5B-Instruct"
+
+[dataset]
+path = "../data/sft-demo.jsonl"
+train_ratio = 0.75
+
+[training]
+epochs = 2
+learning_rate = 0.00002
+batch_size = 1
+gradient_accumulation_steps = 8
+output_dir = "../artifacts/support-sft"
+
+[backend]
+name = "mock"
+

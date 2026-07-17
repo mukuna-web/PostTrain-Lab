@@ -1,0 +1,38 @@
+{
+  "algorithm": "grpo",
+  "backend": "mock",
+  "config": {
+    "algorithm": "grpo",
+    "backend": "mock",
+    "batch_size": 1,
+    "dataset_path": "/Users/mukundagarwal/Documents/Codex/2026-07-16/he/outputs/posttrain-lab/data/grpo-demo.jsonl",
+    "epochs": 1,
+    "gradient_accumulation_steps": 8,
+    "learning_rate": 5e-06,
+    "model_name": "Qwen/Qwen2.5-0.5B-Instruct",
+    "name": "reasoning-grpo-demo",
+    "output_dir": "/Users/mukundagarwal/Documents/Codex/2026-07-16/he/outputs/posttrain-lab/artifacts/reasoning-grpo",
+    "seed": 42,
+    "source_path": "/Users/mukundagarwal/Documents/Codex/2026-07-16/he/outputs/posttrain-lab/configs/grpo-demo.toml",
+    "train_ratio": 0.75
+  },
+  "created_at": "2026-07-17T01:25:43.093984+00:00",
+  "dataset": {
+    "evaluation_count": 3,
+    "fingerprint": "3950a6dd30be2fe5e58b83eb6e7f5a7353a8a866ae8e90555fdd8b3b66e59573",
+    "sample_count": 12,
+    "train_count": 9
+  },
+  "experiment_name": "reasoning-grpo-demo",
+  "metrics": {
+    "exact_match": 1.0,
+    "sample_count": 3,
+    "token_f1": 1.0,
+    "train_loss": 0.2,
+    "train_samples": 9
+  },
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "run_id": "reasoning-grpo-demo-9469952075c1",
+  "schema_version": "posttrain-lab.run.v1",
+  "status": "completed"
+}

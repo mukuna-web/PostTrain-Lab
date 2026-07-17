@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PostTrain Lab — experiment comparison</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0a0d12; --panel:#121721; --line:#283142; --ink:#f5f7fb; --muted:#9aa8bd; --accent:#82f6c8; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:radial-gradient(circle at 15% 0%,#173229 0,transparent 30%),var(--bg); color:var(--ink); font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace; }
+    main { width:min(1120px,calc(100% - 32px)); margin:56px auto; }
+    header { display:flex; justify-content:space-between; gap:24px; align-items:end; margin-bottom:32px; }
+    h1 { margin:0; font:700 clamp(34px,6vw,72px)/.95 system-ui,sans-serif; letter-spacing:-.055em; }
+    .eyebrow,.meta,small { color:var(--muted); }
+    .scores { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-bottom:28px; }
+    .score-card { padding:18px; border:1px solid var(--line); background:color-mix(in srgb,var(--panel) 92%,transparent); border-radius:14px; }
+    .rank { color:var(--accent); margin-right:12px; }
+    .bar { height:7px; margin:18px 0 10px; background:#252c39; border-radius:999px; overflow:hidden; }
+    .bar i { display:block; height:100%; background:linear-gradient(90deg,#38d99c,var(--accent)); }
+    .table-wrap { overflow:auto; border:1px solid var(--line); border-radius:14px; background:var(--panel); }
+    table { width:100%; border-collapse:collapse; white-space:nowrap; }
+    th,td { padding:14px 16px; text-align:left; border-bottom:1px solid var(--line); }
+    th { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.08em; }
+    tr:last-child td { border-bottom:0; }
+    code { color:var(--accent); }
+    @media (max-width:700px) { header { display:block; } .meta { margin-top:14px; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div><div class="eyebrow">REPRODUCIBLE POST-TRAINING BENCHMARK</div><h1>PostTrain<br>Lab</h1></div>
+    <div class="meta">3 completed experiment(s)<br>ranked by exact match</div>
+  </header>
+  <section class="scores"><article class="score-card"><span class="rank">#1</span><strong>reasoning-grpo-demo-9469952075c1</strong><div class="bar"><i style="width:100.0%"></i></div><small>Exact match 100.0%</small></article><article class="score-card"><span class="rank">#2</span><strong>support-sft-demo-ede23644b83d</strong><div class="bar"><i style="width:100.0%"></i></div><small>Exact match 100.0%</small></article><article class="score-card"><span class="rank">#3</span><strong>support-dpo-demo-234ad222d946</strong><div class="bar"><i style="width:66.7%"></i></div><small>Exact match 66.7%</small></article></section>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Rank</th><th>Run</th><th>Method</th><th>Model</th><th>Backend</th><th>N</th><th>Exact</th><th>F1</th><th>Loss</th></tr></thead>
+      <tbody><tr><td>1</td><td><code>reasoning-grpo-demo-9469952075c1</code></td><td>GRPO</td><td>Qwen/Qwen2.5-0.5B-Instruct</td><td>mock</td><td>12</td><td>1.000</td><td>1.000</td><td>0.2000</td></tr><tr><td>2</td><td><code>support-sft-demo-ede23644b83d</code></td><td>SFT</td><td>Qwen/Qwen2.5-0.5B-Instruct</td><td>mock</td><td>12</td><td>1.000</td><td>1.000</td><td>0.1429</td></tr><tr><td>3</td><td><code>support-dpo-demo-234ad222d946</code></td><td>DPO</td><td>Qwen/Qwen2.5-0.5B-Instruct</td><td>mock</td><td>12</td><td>0.667</td><td>0.993</td><td>0.1286</td></tr></tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

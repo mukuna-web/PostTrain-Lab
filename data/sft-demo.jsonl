@@ -1,0 +1,13 @@
+{"prompt":"How do I reset my password?","response":"Open Settings, choose Security, then select Reset password. We will email you a secure reset link."}
+{"prompt":"Can I export my account data?","response":"Yes. Go to Settings, select Privacy, then choose Export data. Your archive will be prepared for download."}
+{"prompt":"Why was my payment declined?","response":"Check that your billing address and card details are current. If they are correct, contact your bank before retrying."}
+{"prompt":"How can I cancel my subscription?","response":"Open Billing, select your active plan, and choose Cancel subscription. Your access continues until the billing period ends."}
+{"prompt":"Where can I find my invoices?","response":"Invoices are available under Billing and then Invoice history. Select any invoice to download its PDF."}
+{"prompt":"Can I change the email on my account?","response":"Yes. Open Profile, edit your email address, and confirm the verification link sent to the new address."}
+{"prompt":"How do I enable two-factor authentication?","response":"Go to Settings, select Security, and enable two-factor authentication. Save your recovery codes somewhere secure."}
+{"prompt":"My verification email never arrived.","response":"Check your spam folder and confirm the address in Profile. You can request another message after sixty seconds."}
+{"prompt":"Can my team share one login?","response":"No. Create a separate seat for each teammate so access can be audited and revoked safely."}
+{"prompt":"How do I delete my account?","response":"Open Settings, select Privacy, and choose Delete account. Review the warning carefully because deletion is permanent."}
+{"prompt":"Is there a student discount?","response":"Eligible students can apply from the Education page using a current school email address or enrollment document."}
+{"prompt":"How do I contact support?","response":"Use the Help menu to open a support request. Include the error message and the steps that caused the problem."}
+

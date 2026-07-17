@@ -1,0 +1,38 @@
+{
+  "algorithm": "dpo",
+  "backend": "mock",
+  "config": {
+    "algorithm": "dpo",
+    "backend": "mock",
+    "batch_size": 1,
+    "dataset_path": "/Users/mukundagarwal/Documents/Codex/2026-07-16/he/outputs/posttrain-lab/data/dpo-demo.jsonl",
+    "epochs": 2,
+    "gradient_accumulation_steps": 8,
+    "learning_rate": 5e-06,
+    "model_name": "Qwen/Qwen2.5-0.5B-Instruct",
+    "name": "support-dpo-demo",
+    "output_dir": "/Users/mukundagarwal/Documents/Codex/2026-07-16/he/outputs/posttrain-lab/artifacts/support-dpo",
+    "seed": 42,
+    "source_path": "/Users/mukundagarwal/Documents/Codex/2026-07-16/he/outputs/posttrain-lab/configs/dpo-demo.toml",
+    "train_ratio": 0.75
+  },
+  "created_at": "2026-07-17T01:25:39.273858+00:00",
+  "dataset": {
+    "evaluation_count": 3,
+    "fingerprint": "38b7afead73f50f01649e018824b847f7e207d521d76ac473cfc654560b4bb7e",
+    "sample_count": 12,
+    "train_count": 9
+  },
+  "experiment_name": "support-dpo-demo",
+  "metrics": {
+    "exact_match": 0.6666666666666666,
+    "sample_count": 3,
+    "token_f1": 0.9925925925925926,
+    "train_loss": 0.128571,
+    "train_samples": 9
+  },
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "run_id": "support-dpo-demo-234ad222d946",
+  "schema_version": "posttrain-lab.run.v1",
+  "status": "completed"
+}
