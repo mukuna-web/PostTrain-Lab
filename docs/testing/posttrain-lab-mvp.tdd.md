@@ -56,3 +56,29 @@ Wheel smoke test: installed in a clean virtual environment and validated 12 SFT 
 ## Known verification boundary
 
 The mock backend is covered end to end and requires no GPU. Real TRL integration is covered with simulated trainer modules and actionable dependency errors, but an actual GPU training job was not executed in this environment.
+
+## CSV hardening evidence — 2026-07-16
+
+Journey: a trainer can open experiment comparison CSV files in spreadsheet software without
+formula-leading model or run metadata being interpreted as a formula.
+
+The focused RED run executed `tests/test_report.py` before the fix and produced four failures for
+the `=`, `+`, `-`, and `@` cases. After the minimal fix, the same target passed `6` tests. Final
+verification produced:
+
+```text
+40 passed in 0.42s
+Total branch coverage: 89.81%
+Ruff: All checks passed
+mypy --strict: Success; 10 source files checked
+pip-audit: No known vulnerabilities found
+Build and synthetic SFT/DPO/GRPO demo: PASS
+```
+
+| Guarantee | Evidence | Type | Result |
+|---|---|---|---|
+| Formula-leading text cells are neutralized in comparison CSV exports | `tests/test_report.py::test_report_csv_neutralizes_formula_leading_text` | security/integration | PASS |
+
+Checkpoint commits were intentionally deferred because these changes are being staged with the
+larger repository publication update; the RED and GREEN command results above preserve the TDD
+evidence.

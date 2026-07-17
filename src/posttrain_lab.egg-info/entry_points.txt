@@ -1,2 +1,0 @@
-[console_scripts]
-posttrain-lab = posttrain_lab.cli:main

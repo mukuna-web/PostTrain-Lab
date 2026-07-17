@@ -1,9 +1,18 @@
 from __future__ import annotations
 
+import csv
 import html
 import json
 from pathlib import Path
 from typing import Any
+
+_SPREADSHEET_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r", "\n")
+
+
+def _csv_cell(value: object) -> object:
+    if isinstance(value, str) and value.startswith(_SPREADSHEET_FORMULA_PREFIXES):
+        return f"'{value}"
+    return value
 
 
 def _metric(run: dict[str, Any], name: str) -> float:
@@ -80,6 +89,8 @@ def _html_report(runs: list[dict[str, Any]]) -> str:
     th {{ color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.08em; }}
     tr:last-child td {{ border-bottom:0; }}
     code {{ color:var(--accent); }}
+    summary {{ cursor:pointer; color:var(--accent); margin:12px 0; }}
+    @media print {{ :root {{ color-scheme:light; }} body {{ background:white; }} main {{ margin:0; width:100%; }} }}
     @media (max-width:700px) {{ header {{ display:block; }} .meta {{ margin-top:14px; }} }}
   </style>
 </head>
@@ -90,12 +101,12 @@ def _html_report(runs: list[dict[str, Any]]) -> str:
     <div class="meta">{len(runs)} completed experiment(s)<br>ranked by exact match</div>
   </header>
   <section class="scores">{"".join(cards)}</section>
-  <div class="table-wrap">
+  <details open><summary>Experiment evidence</summary><div class="table-wrap">
     <table>
       <thead><tr><th>Rank</th><th>Run</th><th>Method</th><th>Model</th><th>Backend</th><th>N</th><th>Exact</th><th>F1</th><th>Loss</th></tr></thead>
       <tbody>{"".join(rows)}</tbody>
     </table>
-  </div>
+  </div></details>
 </main>
 </body>
 </html>
@@ -112,4 +123,36 @@ def build_report(run_root: str | Path, output_path: str | Path) -> list[dict[str
         json.dumps(runs, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
+    with report_path.with_suffix(".csv").open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle, lineterminator="\n")
+        writer.writerow(
+            (
+                "rank",
+                "run_id",
+                "algorithm",
+                "model",
+                "backend",
+                "sample_count",
+                "exact_match",
+                "token_f1",
+                "train_loss",
+            )
+        )
+        writer.writerows(
+            tuple(
+                _csv_cell(value)
+                for value in (
+                    rank,
+                    run.get("run_id", "unknown"),
+                    run.get("algorithm", "unknown"),
+                    run.get("model", "unknown"),
+                    run.get("backend", "unknown"),
+                    run.get("dataset", {}).get("sample_count", 0),
+                    _metric(run, "exact_match"),
+                    _metric(run, "token_f1"),
+                    _metric(run, "train_loss"),
+                )
+            )
+            for rank, run in enumerate(runs, start=1)
+        )
     return runs

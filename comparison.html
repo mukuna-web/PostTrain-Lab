@@ -23,6 +23,8 @@
     th { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.08em; }
     tr:last-child td { border-bottom:0; }
     code { color:var(--accent); }
+    summary { cursor:pointer; color:var(--accent); margin:12px 0; }
+    @media print { :root { color-scheme:light; } body { background:white; } main { margin:0; width:100%; } }
     @media (max-width:700px) { header { display:block; } .meta { margin-top:14px; } }
   </style>
 </head>
@@ -33,12 +35,12 @@
     <div class="meta">3 completed experiment(s)<br>ranked by exact match</div>
   </header>
   <section class="scores"><article class="score-card"><span class="rank">#1</span><strong>reasoning-grpo-demo-9469952075c1</strong><div class="bar"><i style="width:100.0%"></i></div><small>Exact match 100.0%</small></article><article class="score-card"><span class="rank">#2</span><strong>support-sft-demo-ede23644b83d</strong><div class="bar"><i style="width:100.0%"></i></div><small>Exact match 100.0%</small></article><article class="score-card"><span class="rank">#3</span><strong>support-dpo-demo-234ad222d946</strong><div class="bar"><i style="width:66.7%"></i></div><small>Exact match 66.7%</small></article></section>
-  <div class="table-wrap">
+  <details open><summary>Experiment evidence</summary><div class="table-wrap">
     <table>
       <thead><tr><th>Rank</th><th>Run</th><th>Method</th><th>Model</th><th>Backend</th><th>N</th><th>Exact</th><th>F1</th><th>Loss</th></tr></thead>
       <tbody><tr><td>1</td><td><code>reasoning-grpo-demo-9469952075c1</code></td><td>GRPO</td><td>Qwen/Qwen2.5-0.5B-Instruct</td><td>mock</td><td>12</td><td>1.000</td><td>1.000</td><td>0.2000</td></tr><tr><td>2</td><td><code>support-sft-demo-ede23644b83d</code></td><td>SFT</td><td>Qwen/Qwen2.5-0.5B-Instruct</td><td>mock</td><td>12</td><td>1.000</td><td>1.000</td><td>0.1429</td></tr><tr><td>3</td><td><code>support-dpo-demo-234ad222d946</code></td><td>DPO</td><td>Qwen/Qwen2.5-0.5B-Instruct</td><td>mock</td><td>12</td><td>0.667</td><td>0.993</td><td>0.1286</td></tr></tbody>
     </table>
-  </div>
+  </div></details>
 </main>
 </body>
 </html>

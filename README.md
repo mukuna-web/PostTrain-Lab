@@ -137,6 +137,21 @@ posttrain-lab/
 - Real SFT, DPO, and GRPO results are hardware-, package-, and model-dependent. Publish the
   complete environment and model card with any benchmark claim.
 
+## Responsible evaluation and review
+
+Validation and the mock backend are fully local; real TRL runs use locally configured model and
+dataset paths. Comparison reports expose the exact-match, token-F1, loss, sample count, method,
+model, and backend used for ranking. The HTML dashboard has expandable evidence and Print/PDF
+styling, with sibling JSON and CSV exports. No completed runs means no report or ranking—an explicit
+insufficient-evidence outcome. Rankings are candidates for named human review, never an automatic
+model-publication decision.
+
+- [Privacy and local analysis](PRIVACY.md)
+- [Trainer/reviewer guide](docs/TRAINER_REVIEW_GUIDE.md)
+- [Deployment runbook](docs/DEPLOYMENT_RUNBOOK.md)
+- [Counterfactual and fairness checks](docs/FAIRNESS_AND_COUNTERFACTUALS.md)
+- [Outcome metrics](docs/METRICS.md)
+
 ## License
 
 MIT. The included demonstration datasets are synthetic and released with the project.

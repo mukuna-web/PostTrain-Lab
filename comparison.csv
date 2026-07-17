@@ -1,0 +1,4 @@
+rank,run_id,algorithm,model,backend,sample_count,exact_match,token_f1,train_loss
+1,reasoning-grpo-demo-9469952075c1,grpo,Qwen/Qwen2.5-0.5B-Instruct,mock,12,1.0,1.0,0.2
+2,support-sft-demo-ede23644b83d,sft,Qwen/Qwen2.5-0.5B-Instruct,mock,12,1.0,1.0,0.142857
+3,support-dpo-demo-234ad222d946,dpo,Qwen/Qwen2.5-0.5B-Instruct,mock,12,0.6666666666666666,0.9925925925925926,0.128571

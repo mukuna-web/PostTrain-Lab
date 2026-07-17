@@ -32,3 +32,13 @@ def test_evaluate_pairs_returns_aggregate_metrics() -> None:
 def test_evaluate_pairs_rejects_length_mismatch() -> None:
     with pytest.raises(ValueError, match="same length"):
         evaluate_pairs(["one"], [])
+
+
+def test_aggregate_metrics_are_invariant_to_example_order() -> None:
+    predictions = ["Four", "Paris city", "blue"]
+    references = ["four", "Paris", "red"]
+
+    forward = evaluate_pairs(predictions, references)
+    reversed_order = evaluate_pairs(list(reversed(predictions)), list(reversed(references)))
+
+    assert reversed_order == forward
