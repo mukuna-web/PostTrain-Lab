@@ -10,6 +10,7 @@ import pytest
 from posttrain_lab.benchmark import (
     BenchmarkError,
     BenchmarkPlan,
+    BenchmarkProvenance,
     BenchmarkVariant,
     TrainOutcome,
     build_subset,
@@ -59,6 +60,7 @@ def _outcome(**overrides: Any) -> TrainOutcome:
         eval_sample_count=2,
         peak_allocated_bytes=1_000,
         peak_reserved_bytes=2_000,
+        timing_synchronized=True,
     )
     base.update(overrides)
     return TrainOutcome(**base)  # type: ignore[arg-type]
@@ -66,6 +68,19 @@ def _outcome(**overrides: Any) -> TrainOutcome:
 
 BASELINE = BenchmarkVariant("baseline", 2, 8, gradient_checkpointing=False)
 CHECKPOINT = BenchmarkVariant("grad-ckpt", 2, 8, gradient_checkpointing=True)
+
+
+def _provenance(**overrides: str) -> BenchmarkProvenance:
+    values = {
+        "model_revision": "a" * 40,
+        "dataset_name": "databricks/databricks-dolly-15k",
+        "dataset_config": "closed_qa",
+        "dataset_revision": "b" * 40,
+        "dataset_license": "CC BY-SA 3.0",
+        "dataset_source": "https://huggingface.co/datasets/databricks/databricks-dolly-15k",
+    }
+    values.update(overrides)
+    return BenchmarkProvenance(**values)
 
 
 # --------------------------------------------------------------------------------------
@@ -97,9 +112,30 @@ def test_variant_rejects_invalid(kwargs: dict[str, Any]) -> None:
 
 
 def test_plan_happy_path_exposes_effective_batch() -> None:
-    plan = BenchmarkPlan(model_name="m", variants=(BASELINE, CHECKPOINT), subset_size=8)
+    plan = BenchmarkPlan(
+        model_name="m",
+        variants=(BASELINE, CHECKPOINT),
+        subset_size=8,
+        provenance=_provenance(),
+    )
     assert plan.effective_batch_size == 16
     assert plan.to_dict()["variants"][0]["name"] == "baseline"
+    assert plan.to_dict()["provenance"]["model_revision"] == "a" * 40
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("model_revision", "main"),
+        ("dataset_revision", "latest"),
+        ("dataset_name", " "),
+        ("dataset_license", ""),
+        ("dataset_source", " "),
+    ],
+)
+def test_provenance_rejects_mutable_or_empty_fields(field: str, value: str) -> None:
+    with pytest.raises(BenchmarkError):
+        _provenance(**{field: value})
 
 
 def test_plan_rejects_mismatched_effective_batch() -> None:
@@ -284,6 +320,7 @@ def test_run_benchmark_end_to_end_passes_gate() -> None:
         variants=(BASELINE, CHECKPOINT),
         subset_size=8,
         train_ratio=0.75,
+        provenance=_provenance(),
     )
     outcome = run_benchmark(plan, _corpus(10), train_and_eval=fake, environment=_env())
 
@@ -296,6 +333,19 @@ def test_run_benchmark_end_to_end_passes_gate() -> None:
     payload = outcome.to_dict()
     assert payload["gate_passed"] is True
     assert len(payload["results"]) == 2
+    assert payload["plan"]["provenance"]["dataset_revision"] == "b" * 40
+    assert any(check["name"] == "provenance_recorded" for check in payload["gate"])
+
+
+def test_run_benchmark_fails_promotion_gate_without_provenance() -> None:
+    def fake(variant, _plan, train, evaluation):  # type: ignore[no-untyped-def]
+        return _outcome(train_samples=len(train), eval_sample_count=len(evaluation))
+
+    plan = BenchmarkPlan(model_name="m", variants=(BASELINE,), subset_size=8)
+    outcome = run_benchmark(plan, _corpus(8), train_and_eval=fake, environment=_env())
+
+    provenance_check = next(check for check in outcome.gate if check.name == "provenance_recorded")
+    assert provenance_check.passed is False
 
 
 # --------------------------------------------------------------------------------------
@@ -307,7 +357,9 @@ def _install_fake_training_stack(
     monkeypatch: pytest.MonkeyPatch,
     *,
     cuda: bool,
-) -> None:
+) -> list[str]:
+    synchronize_calls: list[str] = []
+
     class FakeDataset:
         @classmethod
         def from_list(cls, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -341,6 +393,7 @@ def _install_fake_training_stack(
     torch_module.cuda = SimpleNamespace(  # type: ignore[attr-defined]
         is_available=lambda: cuda,
         reset_peak_memory_stats=lambda: None,
+        synchronize=lambda: synchronize_calls.append("synchronize"),
         max_memory_allocated=lambda: 1234,
         max_memory_reserved=lambda: 5678,
     )
@@ -349,11 +402,17 @@ def _install_fake_training_stack(
     monkeypatch.setitem(sys.modules, "trl", trl_module)
     monkeypatch.setitem(sys.modules, "peft", peft_module)
     monkeypatch.setitem(sys.modules, "torch", torch_module)
+    return synchronize_calls
 
 
 def test_trl_train_and_eval_records_gpu_metrics(monkeypatch: pytest.MonkeyPatch) -> None:
-    _install_fake_training_stack(monkeypatch, cuda=True)
-    plan = BenchmarkPlan(model_name="m", variants=(CHECKPOINT,), subset_size=4)
+    synchronize_calls = _install_fake_training_stack(monkeypatch, cuda=True)
+    plan = BenchmarkPlan(
+        model_name="m",
+        variants=(CHECKPOINT,),
+        subset_size=4,
+        provenance=_provenance(),
+    )
     train = [{"prompt": "p1", "response": "r1"}, {"prompt": "p2", "response": "r2"}]
     evaluation = [{"prompt": "p3", "response": "r3"}]
 
@@ -367,10 +426,12 @@ def test_trl_train_and_eval_records_gpu_metrics(monkeypatch: pytest.MonkeyPatch)
     assert outcome.peak_allocated_bytes == 1234
     assert outcome.peak_reserved_bytes == 5678
     assert outcome.wall_time_s >= 0
+    assert outcome.timing_synchronized is True
+    assert synchronize_calls == ["synchronize", "synchronize"]
 
 
 def test_trl_train_and_eval_without_cuda_reports_no_vram(monkeypatch: pytest.MonkeyPatch) -> None:
-    _install_fake_training_stack(monkeypatch, cuda=False)
+    synchronize_calls = _install_fake_training_stack(monkeypatch, cuda=False)
     plan = BenchmarkPlan(model_name="m", variants=(BASELINE,), subset_size=4)
     train = [{"prompt": "p1", "response": "r1"}]
     evaluation = [{"prompt": "p2", "response": "r2"}]
@@ -379,3 +440,5 @@ def test_trl_train_and_eval_without_cuda_reports_no_vram(monkeypatch: pytest.Mon
 
     assert outcome.peak_allocated_bytes is None
     assert outcome.peak_reserved_bytes is None
+    assert outcome.timing_synchronized is False
+    assert synchronize_calls == []

@@ -7,6 +7,7 @@ from typing import Any
 from posttrain_lab.benchmark import (
     BenchmarkOutcome,
     BenchmarkPlan,
+    BenchmarkProvenance,
     BenchmarkVariant,
     TrainOutcome,
     build_variant_result,
@@ -48,13 +49,27 @@ def _outcome(**overrides: Any) -> TrainOutcome:
         eval_sample_count=2,
         peak_allocated_bytes=3 * 1024**3,
         peak_reserved_bytes=4 * 1024**3,
+        timing_synchronized=True,
     )
     base.update(overrides)
     return TrainOutcome(**base)  # type: ignore[arg-type]
 
 
 def _built_outcome(cuda: bool = True) -> BenchmarkOutcome:
-    plan = BenchmarkPlan(model_name="Qwen/Qwen2.5-0.5B-Instruct", variants=(BASELINE, CHECKPOINT), subset_size=8)
+    provenance = BenchmarkProvenance(
+        model_revision="a" * 40,
+        dataset_name="databricks/databricks-dolly-15k",
+        dataset_config="closed_qa",
+        dataset_revision="b" * 40,
+        dataset_license="CC BY-SA 3.0",
+        dataset_source="https://huggingface.co/datasets/databricks/databricks-dolly-15k",
+    )
+    plan = BenchmarkPlan(
+        model_name="Qwen/Qwen2.5-0.5B-Instruct",
+        variants=(BASELINE, CHECKPOINT),
+        subset_size=8,
+        provenance=provenance,
+    )
     results = [
         build_variant_result(BASELINE, _outcome(peak_allocated_bytes=5 * 1024**3)),
         build_variant_result(CHECKPOINT, _outcome(peak_allocated_bytes=3 * 1024**3)),
@@ -86,6 +101,9 @@ def test_render_markdown_contains_sections_and_verdict() -> None:
     assert "Tesla T4" in text
     assert "Correctness / evaluation gate" in text
     assert "Gate: PASSED" in text
+    assert "CC BY-SA 3.0" in text
+    assert "a" * 40 in text
+    assert "CUDA-synchronized timing: True" in text
 
 
 def test_render_markdown_warns_when_gate_fails() -> None:
