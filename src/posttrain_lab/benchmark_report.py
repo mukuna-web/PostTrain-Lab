@@ -15,6 +15,7 @@ _CSV_COLUMNS = (
     "per_device_train_batch_size",
     "gradient_accumulation_steps",
     "wall_time_s",
+    "timing_synchronized",
     "throughput_samples_per_s",
     "peak_allocated_bytes",
     "peak_reserved_bytes",
@@ -57,6 +58,7 @@ def _row_values(result: VariantResult) -> tuple[object, ...]:
         result.per_device_train_batch_size,
         result.gradient_accumulation_steps,
         round(result.wall_time_s, 4),
+        result.timing_synchronized,
         round(result.throughput_samples_per_s, 4),
         result.peak_allocated_bytes,
         result.peak_reserved_bytes,
@@ -97,7 +99,22 @@ def render_markdown(outcome: BenchmarkOutcome) -> str:
     )
     lines.append(f"- Held-out leakage (train∩eval prompts): {outcome.holdout_leakage}")
     lines.append(f"- Model: `{outcome.plan.model_name}`")
+    provenance = outcome.plan.provenance
+    if provenance is None:
+        lines.append("- Immutable model/dataset provenance: not recorded")
+    else:
+        lines.append(f"- Model revision: `{provenance.model_revision}`")
+        lines.append(
+            f"- Dataset source: `{provenance.dataset_name}` / `{provenance.dataset_config}`"
+        )
+        lines.append(f"- Dataset revision: `{provenance.dataset_revision}`")
+        lines.append(f"- Dataset license: {provenance.dataset_license}")
+        lines.append(f"- Dataset URL/source: `{provenance.dataset_source}`")
     lines.append(f"- Constant effective batch size: {outcome.plan.effective_batch_size}")
+    synchronized = bool(outcome.results) and all(
+        result.timing_synchronized for result in outcome.results
+    )
+    lines.append(f"- CUDA-synchronized timing: {synchronized}")
     lines.append("")
     lines.append("## Variant measurements")
     lines.append("")

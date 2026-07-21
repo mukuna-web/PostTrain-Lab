@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import re
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import asdict, dataclass, field
 from time import perf_counter
@@ -14,6 +15,7 @@ from posttrain_lab.environment import EnvironmentInfo, capture_environment
 # Cap enforced by the collaboration handoff: at most three comparable variants so the
 # whole Colab run stays inside the ~30 minute accelerator budget.
 MAX_VARIANTS = 3
+_IMMUTABLE_REVISION = re.compile(r"[0-9a-fA-F]{40,64}")
 
 
 class BenchmarkError(ValueError):
@@ -53,6 +55,41 @@ class BenchmarkVariant:
 
 
 @dataclass(frozen=True, slots=True)
+class BenchmarkProvenance:
+    """Immutable model and dataset identity recorded before a benchmark runs."""
+
+    model_revision: str
+    dataset_name: str
+    dataset_config: str
+    dataset_revision: str
+    dataset_license: str
+    dataset_source: str
+
+    def __post_init__(self) -> None:
+        text_fields = {
+            "dataset_name": self.dataset_name,
+            "dataset_config": self.dataset_config,
+            "dataset_license": self.dataset_license,
+            "dataset_source": self.dataset_source,
+        }
+        for field_name, value in text_fields.items():
+            if not value.strip():
+                raise BenchmarkError(f"{field_name} must be a non-empty string")
+        revisions = {
+            "model_revision": self.model_revision,
+            "dataset_revision": self.dataset_revision,
+        }
+        for field_name, value in revisions.items():
+            if _IMMUTABLE_REVISION.fullmatch(value) is None:
+                raise BenchmarkError(
+                    f"{field_name} must be an immutable 40-64 character hexadecimal revision"
+                )
+
+    def to_dict(self) -> dict[str, str]:
+        return asdict(self)
+
+
+@dataclass(frozen=True, slots=True)
 class BenchmarkPlan:
     """The full, reproducible description of a benchmark before it runs."""
 
@@ -67,6 +104,7 @@ class BenchmarkPlan:
     lora_r: int = 8
     lora_alpha: int = 16
     lora_dropout: float = 0.05
+    provenance: BenchmarkProvenance | None = None
 
     def __post_init__(self) -> None:
         if not self.model_name.strip():
@@ -114,6 +152,7 @@ class TrainOutcome:
     eval_sample_count: int
     peak_allocated_bytes: int | None
     peak_reserved_bytes: int | None
+    timing_synchronized: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -137,6 +176,7 @@ class VariantResult:
     base_perplexity: float
     tuned_perplexity: float
     eval_sample_count: int
+    timing_synchronized: bool
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -279,6 +319,7 @@ def build_variant_result(
         base_perplexity=perplexity(outcome.base_eval_loss),
         tuned_perplexity=perplexity(outcome.tuned_eval_loss),
         eval_sample_count=outcome.eval_sample_count,
+        timing_synchronized=outcome.timing_synchronized,
     )
 
 
@@ -338,6 +379,19 @@ def correctness_gate(
             name="evaluation_nonempty",
             passed=bool(results) and nonempty_eval,
             detail="every variant evaluated at least one held-out sample",
+        )
+    )
+
+    synchronized_timing = all(result.timing_synchronized for result in results)
+    checks.append(
+        GateCheck(
+            name="timing_synchronized",
+            passed=bool(results) and synchronized_timing,
+            detail=(
+                "every variant used CUDA-synchronized timing"
+                if synchronized_timing
+                else "one or more variants lacked CUDA-synchronized timing"
+            ),
         )
     )
 
@@ -408,6 +462,19 @@ def run_benchmark(
         holdout_leakage_count=leakage,
         equivalence_tolerance=equivalence_tolerance,
     )
+    provenance = plan.provenance
+    gate.insert(
+        1,
+        GateCheck(
+            name="provenance_recorded",
+            passed=provenance is not None,
+            detail=(
+                "immutable model and dataset revisions recorded"
+                if provenance is not None
+                else "immutable model and dataset provenance absent"
+            ),
+        ),
+    )
     return BenchmarkOutcome(
         environment=env,
         plan=plan,
@@ -455,6 +522,12 @@ def trl_train_and_eval(
         torch.cuda.reset_peak_memory_stats()
 
     checkpoint_kwargs = {"use_reentrant": False} if variant.gradient_checkpointing else None
+    model_init_kwargs: dict[str, Any] | None = None
+    if plan.provenance is not None:
+        model_init_kwargs = {
+            "revision": plan.provenance.model_revision,
+            "token": False,
+        }
     args = SFTConfig(
         output_dir=f"artifacts/benchmark-{variant.name}",
         num_train_epochs=plan.num_train_epochs,
@@ -471,6 +544,7 @@ def trl_train_and_eval(
         logging_strategy="no",
         save_strategy="no",
         report_to="none",
+        model_init_kwargs=model_init_kwargs,
     )
     lora = LoraConfig(
         r=plan.lora_r,
@@ -491,8 +565,12 @@ def trl_train_and_eval(
     )
 
     base_metrics = trainer.evaluate()
+    if cuda:
+        torch.cuda.synchronize()
     start = perf_counter()
     train_result = trainer.train()
+    if cuda:
+        torch.cuda.synchronize()
     wall_time_s = perf_counter() - start
     tuned_metrics = trainer.evaluate()
 
@@ -508,4 +586,5 @@ def trl_train_and_eval(
         eval_sample_count=len(evaluation_records),
         peak_allocated_bytes=peak_allocated,
         peak_reserved_bytes=peak_reserved,
+        timing_synchronized=cuda,
     )

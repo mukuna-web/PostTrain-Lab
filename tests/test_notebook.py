@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-
 NOTEBOOK = Path("notebooks/posttrain_colab_benchmark.ipynb")
 
 

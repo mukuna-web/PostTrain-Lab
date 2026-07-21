@@ -19,6 +19,32 @@ performs real training when the `training` extra and suitable hardware are avail
 - Optional lazy-loaded TRL, Transformers, Datasets, PEFT, and Accelerate integration.
 - Unit, integration, and CLI end-to-end tests with an enforced 80% coverage floor.
 
+## Measured GPU evidence
+
+PostTrain Lab has executed a real LoRA SFT comparison on a Google Colab Tesla T4, beyond
+its deterministic mock pipeline. At a constant effective batch size of 16, the first
+reviewed run measured the following:
+
+| Variant | Peak allocated VRAM | Throughput | Tuned held-out loss |
+|---|---:|---:|---:|
+| baseline | 8.929 GiB | 2.141 samples/s | 2.325172 |
+| gradient checkpointing | 7.043 GiB | 1.583 samples/s | 2.322715 |
+
+In this controlled run, gradient checkpointing reduced **peak allocated VRAM by 21.12%**
+while preserving held-out loss within **0.00246**, with a measured **26.05% throughput
+tradeoff**. All six run-1 gates passed: hardware capture, results presence, zero exact prompt
+overlap, finite losses, nonempty evaluation, and held-out-loss equivalence.
+
+What this demonstrates: an end-to-end real-training path; controlled performance comparison;
+runtime and dataset evidence; leakage-aware held-out evaluation; and fail-closed promotion
+gates. It does **not** establish production-scale performance or broad model quality. Run 1
+contains one measurement per variant, so its timing percentages are reported as single-run
+evidence pending confirmation.
+
+- [Reviewed run-1 artifacts and limitations](benchmarks/t4-2026-07-21-run1/REVIEW.md)
+- [Self-contained Colab notebook](notebooks/posttrain_colab_benchmark.ipynb)
+- [Benchmark protocol](docs/COLAB_BENCHMARK.md)
+
 ## Quick start: no GPU
 
 ```bash
@@ -117,9 +143,11 @@ creates a different run ID.
 
 ```text
 posttrain-lab/
+├── benchmarks/              # reviewed, checksummed GPU evidence
 ├── configs/                 # SFT, DPO, and GRPO examples
 ├── data/                    # small synthetic demonstration datasets
 ├── docs/                    # model/dataset card templates and TDD evidence
+├── notebooks/               # self-contained Colab benchmark
 ├── src/posttrain_lab/       # validated experiment engine and CLI
 ├── tests/                   # unit, integration, and CLI end-to-end tests
 ├── Dockerfile
