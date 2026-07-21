@@ -1,0 +1,128 @@
+{
+  "dataset_fingerprint": "24b7d339088e03dae02458b1b0141c9ccf79ce791d0e612b3ce6e746e4cee2e4",
+  "environment": {
+    "cuda_available": true,
+    "cuda_runtime_version": "12.8",
+    "device_count": 1,
+    "gpu_capability": "7.5",
+    "gpu_name": "Tesla T4",
+    "gpu_total_memory_bytes": 15637086208,
+    "packages": {
+      "accelerate": "1.14.0",
+      "datasets": "4.0.0",
+      "peft": "0.19.1",
+      "torch": "2.11.0+cu128",
+      "transformers": "5.13.1",
+      "trl": "0.29.1"
+    },
+    "platform": "Linux-6.6.122+-x86_64-with-glibc2.35",
+    "python_implementation": "CPython",
+    "python_version": "3.12.13"
+  },
+  "eval_count": 64,
+  "gate": [
+    {
+      "detail": "gpu='Tesla T4' cuda=True",
+      "name": "hardware_recorded",
+      "passed": true
+    },
+    {
+      "detail": "2 variant result(s)",
+      "name": "results_present",
+      "passed": true
+    },
+    {
+      "detail": "0 shared prompt(s)",
+      "name": "no_holdout_leakage",
+      "passed": true
+    },
+    {
+      "detail": "all train/eval losses finite",
+      "name": "losses_finite",
+      "passed": true
+    },
+    {
+      "detail": "every variant evaluated at least one held-out sample",
+      "name": "evaluation_nonempty",
+      "passed": true
+    },
+    {
+      "detail": "tuned eval-loss spread 0.0025 <= tol 0.0500",
+      "name": "variant_equivalence",
+      "passed": true
+    }
+  ],
+  "gate_passed": true,
+  "holdout_leakage": 0,
+  "plan": {
+    "effective_batch_size": 16,
+    "learning_rate": 2e-05,
+    "lora_alpha": 16,
+    "lora_dropout": 0.05,
+    "lora_r": 8,
+    "max_seq_length": 512,
+    "model_name": "Qwen/Qwen2.5-0.5B-Instruct",
+    "num_train_epochs": 1.0,
+    "seed": 42,
+    "subset_size": 320,
+    "train_ratio": 0.8,
+    "variants": [
+      {
+        "effective_batch_size": 16,
+        "gradient_accumulation_steps": 8,
+        "gradient_checkpointing": false,
+        "name": "baseline",
+        "per_device_train_batch_size": 2
+      },
+      {
+        "effective_batch_size": 16,
+        "gradient_accumulation_steps": 8,
+        "gradient_checkpointing": true,
+        "name": "grad-checkpointing",
+        "per_device_train_batch_size": 2
+      }
+    ]
+  },
+  "results": [
+    {
+      "base_eval_loss": 2.3815715312957764,
+      "base_perplexity": 10.82189645641352,
+      "effective_batch_size": 16,
+      "eval_loss_delta": -0.05639934539794922,
+      "eval_sample_count": 64,
+      "gradient_accumulation_steps": 8,
+      "gradient_checkpointing": false,
+      "name": "baseline",
+      "peak_allocated_bytes": 9587774464,
+      "peak_reserved_bytes": 14069792768,
+      "per_device_train_batch_size": 2,
+      "throughput_samples_per_s": 2.1411837704012897,
+      "train_loss": 2.3269925117492676,
+      "train_samples": 256,
+      "tuned_eval_loss": 2.325172185897827,
+      "tuned_perplexity": 10.228441127492284,
+      "wall_time_s": 119.56003195000017
+    },
+    {
+      "base_eval_loss": 2.3815715312957764,
+      "base_perplexity": 10.82189645641352,
+      "effective_batch_size": 16,
+      "eval_loss_delta": -0.05885672569274902,
+      "eval_sample_count": 64,
+      "gradient_accumulation_steps": 8,
+      "gradient_checkpointing": true,
+      "name": "grad-checkpointing",
+      "peak_allocated_bytes": 7562924544,
+      "peak_reserved_bytes": 14069792768,
+      "per_device_train_batch_size": 2,
+      "throughput_samples_per_s": 1.583396416829502,
+      "train_loss": 2.3244400024414062,
+      "train_samples": 256,
+      "tuned_eval_loss": 2.3227148056030273,
+      "tuned_perplexity": 10.203336815872563,
+      "wall_time_s": 161.677768927
+    }
+  ],
+  "sample_count": 320,
+  "train_count": 256
+}

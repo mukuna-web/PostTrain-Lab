@@ -1,0 +1,19 @@
+{
+  "cuda_available": true,
+  "cuda_runtime_version": "12.8",
+  "device_count": 1,
+  "gpu_capability": "7.5",
+  "gpu_name": "Tesla T4",
+  "gpu_total_memory_bytes": 15637086208,
+  "packages": {
+    "accelerate": "1.14.0",
+    "datasets": "4.0.0",
+    "peft": "0.19.1",
+    "torch": "2.11.0+cu128",
+    "transformers": "5.13.1",
+    "trl": "0.29.1"
+  },
+  "platform": "Linux-6.6.122+-x86_64-with-glibc2.35",
+  "python_implementation": "CPython",
+  "python_version": "3.12.13"
+}

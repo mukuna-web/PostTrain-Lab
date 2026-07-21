@@ -1,0 +1,3 @@
+variant,gradient_checkpointing,effective_batch_size,per_device_train_batch_size,gradient_accumulation_steps,wall_time_s,throughput_samples_per_s,peak_allocated_bytes,peak_reserved_bytes,train_loss,base_eval_loss,tuned_eval_loss,eval_loss_delta,tuned_perplexity,eval_sample_count
+baseline,False,16,2,8,119.56,2.1412,9587774464,14069792768,2.326993,2.381572,2.325172,-0.056399,10.2284,64
+grad-checkpointing,True,16,2,8,161.6778,1.5834,7562924544,14069792768,2.32444,2.381572,2.322715,-0.058857,10.2033,64
